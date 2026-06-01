@@ -135,7 +135,7 @@ def main():
         show_log()
         return
 
-    # Ask for goal
+    # Ask for goal and timings
     os.system("clear")
     print(f"\n  {BOLD}🍅 Focus Timer{RESET}\n")
     try:
@@ -145,6 +145,30 @@ def main():
             goal = 1
     except (ValueError, KeyboardInterrupt, EOFError):
         goal = 4
+
+    try:
+        raw = input(f"  How long per focus session? {DIM}[default: {WORK_MINUTES} min]{RESET} ").strip()
+        work_minutes = int(raw) if raw else WORK_MINUTES
+        if work_minutes < 1:
+            work_minutes = 1
+    except (ValueError, KeyboardInterrupt, EOFError):
+        work_minutes = WORK_MINUTES
+
+    try:
+        raw = input(f"  How long for short breaks? {DIM}[default: {SHORT_BREAK} min]{RESET} ").strip()
+        short_break = int(raw) if raw else SHORT_BREAK
+        if short_break < 1:
+            short_break = 1
+    except (ValueError, KeyboardInterrupt, EOFError):
+        short_break = SHORT_BREAK
+
+    try:
+        raw = input(f"  How long for long breaks? {DIM}[default: {LONG_BREAK} min]{RESET} ").strip()
+        long_break = int(raw) if raw else LONG_BREAK
+        if long_break < 1:
+            long_break = 1
+    except (ValueError, KeyboardInterrupt, EOFError):
+        long_break = LONG_BREAK
 
     completed = 0
     session_num = 0
@@ -165,11 +189,11 @@ def main():
             break
 
         # Work block
-        ok = run_countdown(f"Focus — Session {session_num}", WORK_MINUTES, RED)
+        ok = run_countdown(f"Focus — Session {session_num}", work_minutes, RED)
         if not ok:
             break
 
-        log_session(f"Focus #{session_num}", WORK_MINUTES)
+        log_session(f"Focus #{session_num}", work_minutes)
         completed += 1
         notify("Focus session complete!", f"Session {session_num} done — take a break.")
 
@@ -179,10 +203,10 @@ def main():
         # Break block
         if session_num % SESSIONS_BEFORE_LONG == 0:
             break_label = "Long break"
-            break_min = LONG_BREAK
+            break_min = long_break
         else:
             break_label = "Short break"
-            break_min = SHORT_BREAK
+            break_min = short_break
 
         print_header(completed, goal)
         if not prompt(f"Press Enter to start {break_label.lower()} ({break_min} min)  (skip: Ctrl-C)"):
